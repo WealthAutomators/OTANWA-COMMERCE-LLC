@@ -144,7 +144,7 @@ export function Navbar() {
                 <Search className="h-5 w-5" />
               </Button>
 
-              <Button variant="ghost" size="icon" asChild className="relative">
+              <Button variant="ghost" size="icon" asChild className="hidden sm:inline-flex relative">
                 <Link href="/wishlist" aria-label="Wishlist">
                   <Heart className="h-5 w-5" />
                   {wishlist.length > 0 && (
@@ -155,7 +155,7 @@ export function Navbar() {
                 </Link>
               </Button>
 
-              <Button variant="ghost" size="icon" asChild>
+              <Button className="hidden sm:inline-flex" variant="ghost" size="icon" asChild>
                 <Link href="/profile" aria-label="Log in">
                   <User className="h-5 w-5" />
                 </Link>
@@ -266,6 +266,10 @@ export function Navbar() {
                 )}
               </li>
             ))}
+            <li data-mobile-extra className="mt-2 flex gap-2 border-t border-border pt-3 sm:hidden">
+              <Link href="/wishlist" onClick={() => setMobileOpen(false)} className="flex-1 rounded-md border border-border px-3 py-2 text-center text-sm font-medium hover:bg-muted">Wishlist</Link>
+              <Link href="/account" onClick={() => setMobileOpen(false)} className="flex-1 rounded-md border border-border px-3 py-2 text-center text-sm font-medium hover:bg-muted">Account</Link>
+            </li>
           </ul>
         </Container>
       </nav>
