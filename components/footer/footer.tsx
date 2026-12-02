@@ -77,10 +77,6 @@ export function Footer() {
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
               <li>{company.phone}</li>
               <li>{company.email}</li>
-              <li>
-                {company.address.street}<br />
-                {company.address.city}, {company.address.state} {company.address.zip}
-              </li>
             </ul>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { ProductReview, RatingBreakdown } from "@/types";
+import { Product, ProductReview, RatingBreakdown } from "@/types";
 
 const FIRST_NAMES = [
   "Sarah", "James", "Emily", "Michael", "Jessica", "David", "Amanda", "Robert",
@@ -9,33 +9,27 @@ const FIRST_NAMES = [
 
 const LAST_INITIALS = "ABCDEFGHJKLMNPRSTW";
 
-const REVIEW_PHOTOS = Array.from({ length: 8 }, (_, i) => `/reviews/review-${i + 1}.jpg`);
-
 const REVIEW_TITLES_5 = [
-  "Absolutely love these",
-  "Best purchase I've made",
+  "Absolutely love this",
   "Exceeded my expectations",
   "Worth every penny",
-  "So soft and luxurious",
   "Perfect quality",
-  "Will buy again",
   "Highly recommend",
   "Exactly what I needed",
-  "Outstanding quality",
+  "Outstanding product",
   "My new favorite",
   "Couldn't be happier",
-  "Fantastic product",
   "Great value for the price",
-  "Surpassed expectations",
+  "Works perfectly",
 ];
 
 const REVIEW_TITLES_4 = [
   "Very good, minor issue",
   "Great overall",
   "Almost perfect",
-  "Good quality, slow shipping",
+  "Good quality, small learning curve",
   "Really nice, slightly smaller than expected",
-  "Solid purchase",
+  "Solid product",
   "Happy with it",
   "Good but not perfect",
 ];
@@ -48,32 +42,70 @@ const REVIEW_TITLES_3 = [
   "Not bad, not great",
 ];
 
+// Placeholders: {name} product name, {f1}/{f2} product features, {F1}/{F2} capitalized, {ctx} how it's used.
 const BODIES_5 = [
-  "I've gone through a lot of towels over the years and these are by far the best. They're incredibly absorbent and stay soft after multiple washes. Already ordered a second set for the guest bathroom.",
-  "Bought these after reading the reviews and I'm so glad I did. The quality is immediately noticeable — thick, plush, and they dry quickly. My whole family loves them.",
-  "We replaced all our old towels with these and the difference is night and day. They feel like something you'd find at a nice hotel. Washing instructions were easy to follow.",
-  "I've had these for about two months now and they still look and feel brand new. No fading, no thinning. The color is exactly as shown. Very impressed with Otanwa Commerce.",
-  "Gifted a set to my mom and she called me twice to say how much she loves them. That says it all. Ordering more for myself now.",
-  "The absorbency on these is incredible. I have thick hair and one of these towels actually dries it properly. Haven't found that with other brands.",
-  "Quality you can feel the moment you pick them up. Stitched well, no loose threads, and they fluff up beautifully in the dryer. 10/10 would recommend.",
-  "Our old towels were scratchy and worn out. These are the complete opposite — soft, substantial, and they actually get softer with each wash. Very happy customer.",
-  "I was skeptical about ordering towels online but these delivered. Literally. Fast shipping and the product quality is top notch. Already on my third wash cycle with zero issues.",
-  "Perfect weight — not too heavy, not too thin. They hang nicely on the rack and dry between uses without getting that musty smell. Details matter and Otanwa nailed it.",
+  "I've used the {name} {ctx} for a few weeks now and it's held up really well. Highlights for me: {f1} and {f2}.",
+  "Exactly what I was looking for. {F1} — just as described, and {f2} is a nice bonus.",
+  "Replaced an older one with the {name} and it's a clear upgrade. Feels well made, and details like the {f2} make a real difference.",
+  "Simple to use from day one. What makes the {name} stand out: {f1}, {f2}, and solid build quality.",
+  "We use the {name} {ctx} almost every day. It feels sturdy, works exactly as described, and {f1} turned out to be genuinely useful.",
+  "Bought the {name} as a gift and ended up getting a second one for myself. {F1} sealed it for me.",
+  "Looks even better in person than in the photos. {F1} and {f2} both live up to the description.",
+  "Really impressed with the quality of the {name}. It's sturdy, easy to use {ctx}, and features like the {f1} work exactly as promised.",
 ];
 
 const BODIES_4 = [
-  "Really nice towels overall. Soft and absorbent. Took a little longer to ship than expected but the product itself is great. Would still recommend.",
-  "Good quality for the price. They're soft and hold up well in the wash. Only reason for 4 stars instead of 5 is they're slightly smaller than I imagined from the photos.",
-  "Very pleased with the purchase. The color is beautiful and they feel luxurious. Lost one star because one towel had a small loose thread, but customer service was responsive.",
-  "Solid towels that do the job well. Absorbent and soft. My only note is they shed a little on the first wash, but that's normal for new terry. Much better after the second wash.",
-  "Happy with these. Good thickness and they dry fast. Would have given 5 stars if the packaging was a bit nicer for gifting, but the product itself is excellent.",
+  "Really like the {name} overall. {F1} — excellent. Knocking one star only because it took a little getting used to.",
+  "Good quality and it does the job {ctx}. A bit smaller than I pictured, but features like the {f2} make up for it.",
+  "Solid product. {F1} and {f2} both work well; the included instructions could be a little clearer.",
+  "The {name} does what it promises, and {f1} is the highlight. A couple more color options would make it perfect.",
 ];
 
 const BODIES_3 = [
-  "They're fine. Not bad quality but I expected more given the price point and reviews. They work, but I've had better from other brands at similar price.",
-  "Decent towels. Absorbency is okay but not amazing. They look nice in the bathroom. Might improve after a few more washes — we'll see.",
-  "Average product. Does what it's supposed to do but nothing special stood out to me. Shipping was quick at least.",
+  "It's fine. Features like the {f1} work, but overall the {name} didn't stand out as much as I'd hoped.",
+  "Decent for the price. {F2} comes in handy, though the overall feel is a bit basic.",
+  "Works as described {ctx}, but nothing special. {F1} is the best part of it.",
 ];
+
+// Matched against the product's category slug, first match wins.
+const CATEGORY_CONTEXT: [RegExp, string[]][] = [
+  [/gaming/, ["during long gaming sessions", "on game nights"]],
+  [/kitchen|dining|food|entertain/, ["in the kitchen", "for weeknight dinners", "every morning"]],
+  [/bath|towel|robe/, ["in our bathroom", "after every shower"]],
+  [/pet/, ["for our dog", "for our pets"]],
+  [/baby/, ["in the nursery", "for our little one"]],
+  [/toy|educational|family|game/, ["with the kids", "on family nights"]],
+  [/beauty|personal/, ["in my morning routine", "in my evening routine"]],
+  [/wellness|fitness|health|sport|training|performance/, ["after workouts", "at the gym", "at the end of the day"]],
+  [/travel|road/, ["on every trip", "when I travel"]],
+  [/outdoor|camp|trail|weekend/, ["on weekend trips", "outdoors"]],
+  [/tech|electronic|computer|gadget/, ["at my desk", "around the house", "on my commute"]],
+  [/office|workspace|work|productivity|paper/, ["at my desk", "during long work days"]],
+  [/apparel|fashion|accessor|footwear|carry/, ["every day", "when I'm out"]],
+  [/janitorial|cleaning/, ["for weekly cleaning", "around the house"]],
+  [/tool|industrial|utility/, ["around the house", "on weekend projects"]],
+  [/home|living|decor|furniture|lighting|organization|storage/, ["around the house", "in our living room"]],
+];
+
+function contextsFor(categorySlug: string): string[] {
+  const slug = (categorySlug || "").toLowerCase();
+  for (const [pattern, contexts] of CATEGORY_CONTEXT) {
+    if (pattern.test(slug)) return contexts;
+  }
+  return ["every day", "around the house"];
+}
+
+function lowerFirst(text: string): string {
+  // Keep acronyms and model terms (LED, IPX5, BPA-free, 1080p) as written.
+  if (text.length > 1 && /[A-Z]/.test(text[0]) && /[a-z]/.test(text[1])) {
+    return text[0].toLowerCase() + text.slice(1);
+  }
+  return text;
+}
+
+function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 function hashString(str: string): number {
   let hash = 0;
@@ -101,12 +133,29 @@ function formatDate(daysAgo: number): string {
   return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
-export function generateReviewsForProduct(productId: string, productName: string): ProductReview[] {
+export function generateReviewsForProduct(product: Product): ProductReview[] {
+  const productId = product.id;
   const seed = hashString(productId);
   const rand = seededRandom(seed);
-  const count = 10 + Math.floor(rand() * 11);
+  const count = 12 + Math.floor(rand() * 9);
 
   const reviews: ProductReview[] = [];
+  const features = product.features && product.features.length > 0 ? product.features : [product.category];
+  const contexts = contextsFor(product.categorySlug);
+  const shortName = product.name.split(/,| - | \| | – | — /)[0].trim() || product.name;
+  const fill = (template: string): string => {
+    const i1 = Math.floor(rand() * features.length);
+    const i2 = features.length > 1 ? (i1 + 1 + Math.floor(rand() * (features.length - 1))) % features.length : i1;
+    const f1 = lowerFirst(features[i1]);
+    const f2 = lowerFirst(features[i2]);
+    return template
+      .replace(/\{name\}/g, shortName)
+      .replace(/\{F1\}/g, upperFirst(f1))
+      .replace(/\{F2\}/g, upperFirst(f2))
+      .replace(/\{f1\}/g, f1)
+      .replace(/\{f2\}/g, f2)
+      .replace(/\{ctx\}/g, pick(contexts, rand));
+  };
 
   const ratingDistribution: number[] = [];
   for (let i = 0; i < count; i++) {
@@ -130,17 +179,13 @@ export function generateReviewsForProduct(productId: string, productName: string
 
     if (rating >= 5) {
       title = pick(REVIEW_TITLES_5, rand);
-      body = pick(BODIES_5, rand);
+      body = fill(pick(BODIES_5, rand));
     } else if (rating >= 4) {
       title = pick(REVIEW_TITLES_4, rand);
-      body = pick(BODIES_4, rand);
+      body = fill(pick(BODIES_4, rand));
     } else {
       title = pick(REVIEW_TITLES_3, rand);
-      body = pick(BODIES_3, rand);
-    }
-
-    if (i === 0) {
-      body = body.replace("these", productName.split(" ").slice(-2).join(" ").toLowerCase() || "these");
+      body = fill(pick(BODIES_3, rand));
     }
 
     const daysAgo = Math.floor(rand() * 365) + 1;
@@ -156,7 +201,7 @@ export function generateReviewsForProduct(productId: string, productName: string
       date: formatDate(daysAgo),
       verified: rand() > 0.15,
       helpful: Math.floor(rand() * 48),
-      image: hasImage ? REVIEW_PHOTOS[Math.floor(rand() * REVIEW_PHOTOS.length)] : undefined,
+      image: hasImage && product.images && product.images.length > 0 ? product.images[Math.floor(rand() * product.images.length)] : undefined,
     });
   }
 
