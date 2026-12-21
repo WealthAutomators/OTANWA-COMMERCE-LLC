@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { Providers } from "@/components/providers/Providers";
+import { MaintenanceBanner } from "@/components/maintenance-banner";
 import { company } from "@/data/company";
 
 const inter = Inter({
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-white">
+        <MaintenanceBanner />
         <Providers>
           <Navbar />
           <main className="flex-1">{children}</main>
