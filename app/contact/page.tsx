@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { businessAddress } from "@/data/business-address";
 import { company } from "@/data/company";
 import { PageHero } from "@/components/ui/page-layout";
 import { Container } from "@/components/ui/container";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, Clock, CheckCircle } from "lucide-react";
+import { Mail, MapPin, Phone, Clock, CheckCircle } from "lucide-react";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -39,6 +40,11 @@ export default function ContactPage() {
               {[
                 { icon: Phone, label: "Phone", value: company.phone },
                 { icon: Mail, label: "Email", value: company.email },
+                {
+                  icon: MapPin,
+                  label: "Address",
+                  value: `${businessAddress.street}, ${businessAddress.city}, ${businessAddress.state} ${businessAddress.zip}`,
+                },
                 { icon: Clock, label: "Hours", value: company.hours },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-4">
